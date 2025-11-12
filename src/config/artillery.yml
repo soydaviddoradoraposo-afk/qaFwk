@@ -1,0 +1,71 @@
+config:
+  target: "http://localhost:3000"
+  phases:
+    - duration: 60
+      arrivalRate: 5
+      name: "Warm up"
+    - duration: 120
+      arrivalRate: 10
+      name: "Ramp up load"
+    - duration: 60
+      arrivalRate: 20
+      name: "Sustained load"
+    - duration: 30
+      arrivalRate: 5
+      name: "Cool down"
+  processor: "./src/config/artillery-processor.js"
+  plugins:
+    expect: {}
+    metrics-by-endpoint: {}
+  payload:
+    path: "./test-data.csv"
+    fields:
+      - "userId"
+      - "email"
+  variables:
+    apiKey: "{{ $processEnvironment.API_KEY }}"
+  defaults:
+    headers:
+      User-Agent: "Artillery Load Test"
+  ensure:
+    maxErrorRate: 1
+    p95: 200
+    p99: 500
+
+scenarios:
+  - name: "User Journey"
+    weight: 70
+    flow:
+      - get:
+          url: "/"
+          capture:
+            - json: "$.token"
+              as: "authToken"
+      - think: 2
+      - post:
+          url: "/api/login"
+          json:
+            email: "{{ email }}"
+            password: "test123"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+      - think: 1
+      - get:
+          url: "/api/user/profile"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+      - think: 3
+
+  - name: "API Health Check"
+    weight: 30
+    flow:
+      - get:
+          url: "/api/health"
+          expect:
+            - statusCode: 200
+            - contentType: json
+            - hasProperty: status
+            - equals:
+              - "{{ status }}"
+              - "ok"
+

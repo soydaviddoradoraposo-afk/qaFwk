@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  # Dashboard Server - Main entry point
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    container_name: qa-dashboard
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - ./src/dashboard:/app/dashboard
+      - ./reports:/app/reports
+      - ./data:/app/data
+      - ./src/ml:/app/ml
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/test-results.db
+      - PLAYWRIGHT_SERVICE=http://playwright:3001
+    networks:
+      - qa-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Playwright Test Runner Service
+  playwright:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.playwright
+    container_name: qa-playwright
+    volumes:
+      - ./src/tests:/app/tests
+      - ./src/config:/app/config
+      - ./reports:/app/reports
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - DASHBOARD_URL=http://dashboard:3000
+      - BASE_URL=${BASE_URL:-http://localhost:3000}
+    networks:
+      - qa-network
+    depends_on:
+      dashboard:
+        condition: service_healthy
+    command: tail -f /dev/null  # Keep container running, tests triggered via API
+    restart: unless-stopped
+
+  # ML Auto-Healing Service
+  ml-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ml
+    container_name: qa-ml-service
+    volumes:
+      - ./src/ml:/app/ml
+      - ./reports:/app/reports
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    networks:
+      - qa-network
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Performance Testing - K6 (on demand)
+  k6:
+    image: grafana/k6:latest
+    container_name: qa-k6
+    volumes:
+      - ./src/config:/scripts
+      - ./reports:/reports
+    networks:
+      - qa-network
+    profiles:
+      - performance
+    command: run /scripts/k6.js
+
+  # Performance Testing - Artillery (on demand)
+  artillery:
+    image: artilleryio/artillery:latest
+    container_name: qa-artillery
+    volumes:
+      - ./src/config:/scripts
+      - ./reports:/reports
+    networks:
+      - qa-network
+    profiles:
+      - performance
+    command: run /scripts/artillery.yml
+
+networks:
+  qa-network:
+    driver: bridge
+    name: qa-network
+
+volumes:
+  test-results:
+  ml-models:

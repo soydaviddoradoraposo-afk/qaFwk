@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Test results and reports
+reports/
+test-results/
+playwright-report/
+coverage/
+*.log
+
+# Data files
+data/
+*.db
+*.db-journal
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+desktop.ini
+
+# ML models and data
+src/ml/models/*.json
+src/ml/data/*.json
+
+# Visual baselines
+src/tests/visual-baselines/*.png
+
+# Temporary files
+*.tmp
+*.temp
+.cache/

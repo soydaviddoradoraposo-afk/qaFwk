@@ -1,0 +1,58 @@
+{
+  "name": "qa-framework",
+  "version": "1.0.0",
+  "description": "Comprehensive QA Framework with ML Auto-healing, Performance Testing, and Visual Dashboard",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:accessibility": "playwright test --grep @accessibility",
+    "test:performance": "playwright test --grep @performance",
+    "perf:artillery": "artillery run src/config/artillery.yml",
+    "perf:k6": "k6 run src/config/k6.js",
+    "perf:combined": "node src/scripts/combined-performance.js",
+    "dashboard": "node src/dashboard/server.js",
+    "ml:train": "node src/ml/train-model.js",
+    "setup": "npm install && npx playwright install --with-deps",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "keywords": [
+    "qa",
+    "playwright",
+    "testing",
+    "performance",
+    "accessibility",
+    "ml",
+    "autohealing"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@playwright/test": "^1.40.0",
+    "@axe-core/playwright": "^4.8.0",
+    "artillery": "^2.0.0",
+    "express": "^4.18.2",
+    "socket.io": "^4.6.1",
+    "sqlite3": "^5.1.6",
+    "axios": "^1.6.2",
+    "winston": "^3.11.0",
+    "playwright-lighthouse": "^2.2.0",
+    "lighthouse": "^11.4.0",
+    "@tensorflow/tfjs-node": "^4.15.0",
+    "ml-matrix": "^6.10.3",
+    "csv-parse": "^5.5.3",
+    "csv-stringify": "^6.4.4",
+    "chart.js": "^4.4.0",
+    "date-fns": "^3.0.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "typescript": "^5.3.3"
+  }
+}
+

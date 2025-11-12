@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+README.md
+.env
+reports
+data
+.DS_Store
+coverage
+playwright-report
+test-results
+
